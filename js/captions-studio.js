@@ -423,10 +423,10 @@ const BN_MAP = {
   'শ':'sh','ষ':'sh','স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y','।':'.',
 };
 
-function isDevaConsonant(ch) { return ch && /[क-हक़-फ़]/.test(ch); }
-function isDevaVowelSign(ch) { return ch && /[ा-ौ्]/.test(ch); }
-function isBnConsonant(ch) { return ch && /[ক-হড়-য়]/.test(ch); }
-function isBnVowelSign(ch) { return ch && /[া-ৌ্]/.test(ch); }
+function isDevaConsonant(ch) { return ch && /[\u0915-\u0939\u0958-\u095F]/.test(ch); }
+function isDevaVowelSign(ch) { return ch && /[\u093E-\u094D]/.test(ch); }
+function isBnConsonant(ch) { return ch && /[\u0995-\u09B9\u09DC-\u09DF]/.test(ch); }
+function isBnVowelSign(ch) { return ch && /[\u09BE-\u09CD]/.test(ch); }
 
 export function transliterateToHinglish(text) {
   let out = '';
