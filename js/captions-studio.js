@@ -540,15 +540,16 @@ export function drawStyledCaption(ctx, clip, w, h, localTime) {
   ctx.rotate((((clip.rotation || 0) + tilt) * Math.PI) / 180);
   ctx.scale(scale, scale);
 
-  if (clip.rtl) ctx.direction = 'rtl';
-
+  ctx.direction = 'ltr';
   ctx.font = `${st.italic ? 'italic ' : ''}${st.fontWeight || '900'} ${baseSize}px ${st.fontFamily}`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
 
-  const words = raw.split(/\s+/).filter(Boolean);
+  const rawWords = raw.split(/\s+/).filter(Boolean);
+  const words = clip.rtl ? [...rawWords].reverse() : rawWords;
   const progress = clamp(localTime / Math.max(0.1, clip.duration), 0, 0.999);
-  const activeIdx = Math.min(words.length - 1, Math.floor(progress * words.length));
+  const activeLogical = Math.min(rawWords.length - 1, Math.floor(progress * rawWords.length));
+  const activeIdx = clip.rtl ? (rawWords.length - 1 - activeLogical) : activeLogical;
 
   // Measure full line width with spaces
   const spaceW = ctx.measureText(' ').width;

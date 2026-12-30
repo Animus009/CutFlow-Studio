@@ -505,11 +505,21 @@ export function openVoiceoverModal() {
     }));
 
     const stopStream = () => {
+      if (timer) { clearInterval(timer); timer = null; }
       if (activeStream) {
         activeStream.getTracks().forEach((t) => t.stop());
         activeStream = null;
       }
     };
+
+    card.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => {
+      if (mediaRecorder && recording) {
+        mediaRecorder.onstop = () => stopStream();
+        try { mediaRecorder.stop(); } catch {}
+        recording = false;
+      }
+      stopStream();
+    }));
 
     card.querySelector('#btnVoToggle')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;

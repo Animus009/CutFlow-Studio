@@ -6,7 +6,7 @@ import {
 } from './state.js';
 import {
   SKILL_PACKS, getAllPresets, applyPreset, loadCustomPresets,
-  COLOR_LUTS, FX_OVERLAYS, TRANSITIONS, TITLE_TEMPLATES, ELEMENTS, importSkillFiles,
+  COLOR_LUTS, FX_OVERLAYS, TITLE_TEMPLATES, ELEMENTS, importSkillFiles,
 } from './skills-presets.js';
 import {
   loadFoldersFromStorage, deleteFolder, moveAssetToFolder, deleteAsset,
@@ -15,7 +15,7 @@ import {
 import { renderTimeline, updatePlayheadPosition, bindTimelineEvents, setSeekHandler, splitAtPlayhead, duplicateSelectedClip, deleteSelectedClip, addMarkerAtPlayhead, addTrack, freezeFrameAtPlayhead, exportTimelineSrt } from './timeline.js';
 import { renderFrameAt, fitPreviewStage, pauseAllVideoElements } from './renderer.js';
 import { renderInspector } from './inspector.js';
-import { audioEngine, FREE_MUSIC_LIBRARY, FREE_SFX_LIBRARY } from './audio-engine.js';
+import { audioEngine, FREE_MUSIC_LIBRARY } from './audio-engine.js';
 import { generateProceduralAsset, generateStarterAudio } from './media-generator.js';
 import { exportSnapshotPNG } from './export-engine.js';
 import { openScriptStudioModal } from './script-studio.js';
@@ -847,6 +847,8 @@ function bindGlobalControls() {
       if (Array.isArray(data.markers)) state.markers = data.markers;
       if (Array.isArray(data.folders)) state.folders = data.folders;
       if (Array.isArray(data.customPresets)) state.customPresets = data.customPresets;
+      state.playhead = 0;
+      state.selectedClipId = state.clips[0]?.id || null;
       document.getElementById('projectTitleInput').value = state.project.title || 'Loaded Project';
       pushHistory();
       emit('timeline');
