@@ -6,3 +6,5 @@ Thumbs.db
 .env.local
 .vercel
 dist/
+.tools/
+__pycache__/

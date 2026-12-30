@@ -22,6 +22,7 @@ import { openScriptStudioModal } from './script-studio.js';
 import { openCapcutCaptionsModal, CAPTION_STYLES, LANGUAGES_600 } from './captions-studio.js';
 import { ALL_TRANSITIONS_700, TRANSITION_CATEGORIES } from './transitions-library.js';
 import { ALL_SFX_500, SFX_CATEGORIES } from './sfx-library.js';
+import { openLocalEngineModal } from './local-engine.js';
 import {
   openPresetsModal, openAutoEditModal, openExportModal, openVoiceoverModal,
   openStoryboardModal, openQaAuditModal, runAutoChapterMarkers,
@@ -802,6 +803,7 @@ function bindGlobalControls() {
     renderBrowserPane();
   });
   document.getElementById('btnRecordVO')?.addEventListener('click', openVoiceoverModal);
+  document.getElementById('btnLocalEngine')?.addEventListener('click', openLocalEngineModal);
   document.getElementById('btnExport')?.addEventListener('click', openExportModal);
   document.getElementById('btnShortcuts')?.addEventListener('click', openShortcutsModal);
   document.getElementById('btnUndo')?.addEventListener('click', () => { if (undo()) toast('Undo'); });
