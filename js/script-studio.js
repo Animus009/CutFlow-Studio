@@ -493,7 +493,7 @@ export async function buildVideoFromScenePlan(scenes, opts, onProgress = () => {
         bgColor: preset.captionBg,
         fontSize: preset.aspect === '9:16' ? 38 : isHookOrLast ? 54 : 32,
         textAnim: preset.id === 'viral-reel' || preset.id === 'product-ad' ? 'pop' : 'slide-up',
-        y: preset.aspect === '9:16' ? -240 : isHookOrLast ? -30 : 215,
+        y: preset.aspect === '9:16' ? -240 : isHookOrLast ? -30 : 145,
       }));
     }
 

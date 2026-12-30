@@ -946,13 +946,19 @@
   border-color: #fff;
 }
 
+@media (max-width: 1320px) {
+  .brand-tag,
+  .topbar-pill-btn span:last-child {
+    display: none;
+  }
+  .project-title-input {
+    width: 96px;
+  }
+}
+
 @media (max-width: 1120px) {
   :root {
     --left-w: 280px;
     --right-w: 250px;
-  }
-  .brand-tag,
-  .topbar-pill-btn span:last-child {
-    display: none;
   }
 }
