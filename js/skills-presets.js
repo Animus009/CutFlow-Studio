@@ -6,9 +6,11 @@
 import { clamp, easeInOutCubic, easeOutQuart, lerp, uid } from './utils.js';
 import { kvGet, kvSet } from './storage.js';
 import { state, makeClip, pushHistory, emit, getSelectedClip } from './state.js';
+import { BUNDLED_SKILLS_16 } from './bundled-skills.js';
 
 export const SKILL_PACKS = [
   { id: 'all', name: 'All Skills', icon: '✦' },
+  { id: 'channel-skills', name: '16 Style Skills', icon: '📺' },
   { id: 'shot-director', name: 'Shot Director', icon: '🎬' },
   { id: 'still-to-film', name: 'Still-to-Film', icon: '🖼️' },
   { id: 'rea-video', name: 'REA Video', icon: '🔍' },
@@ -244,6 +246,29 @@ export const REA_BLUEPRINTS = [
 // Build unified catalog of ALL built-in presets
 export function getAllBuiltInPresets() {
   const list = [];
+
+  // All 16 Bundled YouTube Channel SKILL.md styles (pre-installed for everyone!)
+  for (const sk of BUNDLED_SKILLS_16) {
+    const lutObj = COLOR_LUTS.find((x) => x.id === sk.lut);
+    list.push({
+      id: `ch_${sk.id}`,
+      pack: 'channel-skills',
+      kind: 'channelSkill',
+      name: sk.name,
+      icon: sk.emoji,
+      swatch: `linear-gradient(135deg, ${sk.palette[0]} 0%, ${sk.palette[1]} 55%, ${sk.palette[2]} 100%)`,
+      desc: sk.desc,
+      skillFile: sk.skillFile,
+      payload: {
+        skillId: sk.id,
+        cameraMove: sk.moves[0],
+        lut: sk.lut,
+        adjust: { ...(lutObj?.adjust || {}), fxOverlay: sk.fx || 'none' },
+        transitionIn: sk.transitions[0],
+        transitionInDur: 0.45,
+      },
+    });
+  }
 
   for (const m of CAMERA_MOVES) {
     list.push({
@@ -581,6 +606,7 @@ export function applyPreset(preset, { applyToAll = false, onSpecialAction = null
   pushHistory();
   for (const clip of targets) {
     const p = preset.payload || {};
+    if (p.skillId) clip.procedural = { skillId: p.skillId };
     if (p.cameraMove) clip.cameraMove = p.cameraMove;
     if (p.cameraIntensity !== undefined) clip.cameraIntensity = p.cameraIntensity;
     if (p.lut) clip.adjust.lut = p.lut;

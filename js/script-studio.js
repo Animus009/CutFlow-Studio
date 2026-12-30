@@ -7,11 +7,36 @@
 import { state, makeClip, pushHistory, emit, setAspectRatio } from './state.js';
 import { CAMERA_MOVES, COLOR_LUTS, FX_OVERLAYS, TRANSITIONS, getAllPresets } from './skills-presets.js';
 import { FREE_MUSIC_LIBRARY, FREE_SFX_LIBRARY, audioEngine } from './audio-engine.js';
-import { PROCEDURAL_THEMES, generateProceduralAsset, generateStarterAudio } from './media-generator.js';
+import { PROCEDURAL_THEMES, generateProceduralAsset, generateSkillAsset, generateStarterAudio } from './media-generator.js';
+import { BUNDLED_SKILLS_16, getBundledSkill, autoMatchBundledSkill, fetchSkillMarkdown } from './bundled-skills.js';
 import { closeModal } from './modals.js';
 import { clamp, downloadBlob, escapeHtml, toast, uid } from './utils.js';
 
 export const SCRIPT_PRESETS = [
+  // First 16 presets = EVERY real SKILL.md from the user's All Skils folder!
+  ...BUNDLED_SKILLS_16.map((sk) => ({
+    id: sk.id,
+    isBundledSkill: true,
+    skillId: sk.id,
+    name: sk.name,
+    emoji: sk.emoji,
+    aspect: sk.aspect,
+    wpm: sk.wpm,
+    lut: sk.lut,
+    musicId: sk.musicId,
+    captionStyleId: sk.captionStyleId,
+    fx: sk.fx || 'none',
+    moves: sk.moves,
+    transitions: sk.transitions,
+    sfxCycle: sk.sfxCycle,
+    captionStyle: 'capcut',
+    captionBg: sk.palette[2] || '#00e8c6',
+    captionColor: '#ffffff',
+    defaultTheme: 'cyberpunk',
+    palette: sk.palette,
+    skillFile: sk.skillFile,
+    desc: sk.desc,
+  })),
   {
     id: 'viral-reel',
     name: 'Viral Reels / Shorts',
@@ -173,8 +198,10 @@ function detectThemeFromText(text, fallback = 'cyberpunk') {
   return fallback;
 }
 
-// Auto-pick best preset from a topic/script text
+// Auto-pick best SKILL.md preset from a topic/script text
 export function autoDetectPreset(text) {
+  const matched = autoMatchBundledSkill(text);
+  if (matched) return matched.id;
   const t = String(text || '').toLowerCase();
   if (/horror|ghost|murder|mystery|scary|haunted|true crime|creepy/.test(t)) return 'horror-mystery';
   if (/product|launch|app|saas|buy|discount|offer|brand|ad |promo|introducing/.test(t)) return 'product-ad';
@@ -406,7 +433,11 @@ export async function buildVideoFromScenePlan(scenes, opts, onProgress = () => {
     let asset = sc.assetId ? state.assets.find((a) => a.id === sc.assetId) : null;
 
     if (!asset) {
-      asset = await generateProceduralAsset(sc.theme || preset.defaultTheme, 'broll', `${String(i + 1).padStart(2, '0')}_${sc.heading.replace(/[^a-z0-9]/gi, '_').slice(0, 18)}.mp4`, dur + 0.5);
+      if (preset.isBundledSkill && preset.skillId) {
+        asset = await generateSkillAsset(preset.skillId, 'broll', `${String(i + 1).padStart(2, '0')}_${preset.shortName || preset.skillId}_${sc.heading.replace(/[^a-z0-9]/gi, '_').slice(0, 14)}.mp4`, dur + 0.5);
+      } else {
+        asset = await generateProceduralAsset(sc.theme || preset.defaultTheme, 'broll', `${String(i + 1).padStart(2, '0')}_${sc.heading.replace(/[^a-z0-9]/gi, '_').slice(0, 18)}.mp4`, dur + 0.5);
+      }
       state.assets.unshift(asset);
     }
 
@@ -466,7 +497,7 @@ export async function buildVideoFromScenePlan(scenes, opts, onProgress = () => {
       }));
     }
 
-    // T2 Synced Bottom Subtitle Caption (dedicated track for easy editing!)
+    // T2 Synced Bottom Subtitle Caption (uses the SKILL's matching CapCut style when bundled!)
     if (opts.addCaptions && sc.narration) {
       if (!state.tracks.some((t) => t.id === 'track_t2')) {
         state.tracks.splice(1, 0, { id: 'track_t2', name: 'Captions / Subs', badge: 'T2', type: 'text', muted: false, solo: false, hidden: false, locked: false, volume: 1 });
@@ -478,12 +509,13 @@ export async function buildVideoFromScenePlan(scenes, opts, onProgress = () => {
         text: sc.narration.length > 64 ? sc.narration.slice(0, 62) + '…' : sc.narration,
         start: cursor + 0.05,
         duration: Math.max(0.9, dur - 0.1),
-        textStyle: 'subtitle',
+        textStyle: preset.captionStyleId ? 'capcut' : 'subtitle',
+        captionStyleId: preset.captionStyleId || null,
         textColor: '#ffffff',
         bgColor: 'rgba(0,0,0,0.72)',
-        fontSize: preset.aspect === '9:16' ? 24 : 26,
-        textAnim: 'fade',
-        y: preset.aspect === '9:16' ? 280 : 285,
+        fontSize: preset.aspect === '9:16' ? 28 : 28,
+        textAnim: 'pop',
+        y: preset.aspect === '9:16' ? 280 : 280,
       }));
     }
 
@@ -530,8 +562,13 @@ export async function buildVideoFromScenePlan(scenes, opts, onProgress = () => {
     }));
   }
 
-  // Save script & shot list into the in-app "Scripts & Plans" folder!
-  const mdPlan = scenesToShotListMarkdown(state.project.title, preset, scenes);
+  // Save script & shot list (+ real SKILL.md reference when using one of the 16 bundled skills!)
+  let skillNotes = '';
+  if (preset.isBundledSkill && preset.skillId) {
+    const rawMd = await fetchSkillMarkdown(preset.skillId);
+    if (rawMd) skillNotes = `\n\n---\n\n## Bundled Skill Bible (${preset.skillId})\n\n${rawMd.slice(0, 3500)}`;
+  }
+  const mdPlan = scenesToShotListMarkdown(state.project.title, preset, scenes) + skillNotes;
   const planBlob = new Blob([mdPlan], { type: 'text/markdown' });
   state.assets.unshift({
     id: uid('plan'),
@@ -567,7 +604,7 @@ export function openScriptStudioModal() {
   if (!root) return;
 
   let rawInput = '';
-  let presetId = 'viral-reel';
+  let presetId = 'video-vox-editorial-explainer';
   let customSkillId = '';
   let musicId = 'auto';
   let wpm = 145;

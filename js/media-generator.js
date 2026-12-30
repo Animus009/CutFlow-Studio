@@ -3,6 +3,7 @@
 
 import { generatePseudoWaveform, uid } from './utils.js';
 import { audioEngine } from './audio-engine.js';
+import { renderBundledSkillFrame, getBundledSkill } from './bundled-skills.js';
 
 const THEMES = {
   cyberpunk: {
@@ -58,6 +59,10 @@ const THEMES = {
 };
 
 export function renderProceduralFrame(ctx, w, h, procedural, t = 0) {
+  if (procedural?.skillId) {
+    renderBundledSkillFrame(ctx, w, h, procedural.skillId, t);
+    return;
+  }
   const th = THEMES[procedural?.theme] || THEMES.cyberpunk;
   const g = ctx.createLinearGradient(0, 0, w, h);
   g.addColorStop(0, th.c1);
@@ -224,6 +229,35 @@ export async function generateStarterAudio(style = 'cinematic', name = 'Cinemati
     thumbUrl: null,
     waveform: generatePseudoWaveform(name, 84),
     procedural: { musicStyle: style },
+    createdAt: Date.now(),
+  };
+}
+
+export function createSkillThumbnail(skillId) {
+  const c = document.createElement('canvas');
+  c.width = 280;
+  c.height = 158;
+  const ctx = c.getContext('2d');
+  renderBundledSkillFrame(ctx, c.width, c.height, skillId, 1.1);
+  return c.toDataURL('image/jpeg', 0.84);
+}
+
+export async function generateSkillAsset(skillId, folderId = 'broll', name = null, duration = 6) {
+  const sk = getBundledSkill(skillId);
+  const finalName = name || `${sk?.shortName || skillId}.mp4`;
+  return {
+    id: uid('asset'),
+    name: finalName,
+    type: 'video',
+    folderId,
+    duration,
+    size: Math.round(duration * 1_650_000),
+    width: 1280,
+    height: 720,
+    url: null,
+    thumbUrl: createSkillThumbnail(skillId),
+    procedural: { skillId },
+    waveform: generatePseudoWaveform(finalName, 64),
     createdAt: Date.now(),
   };
 }
