@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CutFlow Studio — Free Video Editor with Auto Edit & Skill Presets</title>
+  <meta name="description" content="Free Filmora-style browser video editor with multi-track timeline, Auto Edit, Script to Video, 80 CapCut caption styles, 700 transitions, 500 SFX, and organized media folders." />
+  <meta property="og:title" content="CutFlow Studio — Free Video Editor" />
+  <meta property="og:description" content="Free browser-based video editor with Script → Video, Auto Edit, 80 CapCut captions (Hinglish & Benglish + 800+ locales), 700 transitions, and 500 SFX." />
+  <meta property="og:image" content="./assets/cutflow-logo.jpg" />
+  <link rel="icon" type="image/jpeg" href="./assets/cutflow-logo.jpg" />
+  <link rel="apple-touch-icon" href="./assets/cutflow-logo.jpg" />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="CutFlow Studio">
+          <img class="brand-logo" src="./assets/cutflow-logo.jpg" alt="CutFlow Studio Logo" width="32" height="32" />
+          <span class="brand-name">CutFlow <span class="brand-tag">STUDIO</span></span>
+        </div>
+
+        <div class="topbar-divider"></div>
+
+        <input id="projectTitleInput" class="project-title-input" type="text" value="Untitled Project" title="Click to rename project" aria-label="Project title" />
+
+        <div class="aspect-switcher" title="Canvas Aspect Ratio">
+          <select id="aspectSelect" aria-label="Aspect Ratio">
+            <option value="16:9">16:9 YouTube / HD</option>
+            <option value="9:16">9:16 Reels / TikTok</option>
+            <option value="1:1">1:1 Square</option>
+            <option value="4:5">4:5 IG Portrait</option>
+            <option value="4:3">4:3 Classic TV</option>
+            <option value="3:4">3:4 Vertical TV</option>
+            <option value="3:2">3:2 DSLR Photo</option>
+            <option value="2:3">2:3 Pinterest</option>
+            <option value="21:9">21:9 Ultrawide</option>
+            <option value="2.39:1">2.39:1 Cinemascope</option>
+            <option value="1.85:1">1.85:1 Theatrical</option>
+            <option value="1.43:1">1.43:1 IMAX</option>
+            <option value="1.91:1">1.91:1 LinkedIn / Ad</option>
+            <option value="3:1">3:1 X Banner</option>
+            <option value="32:9">32:9 Super Wide</option>
+          </select>
+        </div>
+
+        <div class="topbar-group">
+          <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 14l5-5-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20v-7a4 4 0 0 1 4-4h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Feature Action Buttons -->
+      <div class="topbar-center">
+        <button id="btnScriptStudio" class="cta-script" title="Paste Topic or Script → Auto-Build Full Video with Music & SFX">
+          <span class="spark-icon">📝</span>
+          <span>Script → Video</span>
+        </button>
+        <button id="btnAutoEdit" class="cta-auto-edit" title="One-Click Smart Auto Edit">
+          <span class="spark-icon">⚡</span>
+          <span>Auto Edit</span>
+        </button>
+        <button id="btnPresets" class="cta-presets" title="All Skills & Film Presets Library">
+          <span class="spark-icon">✦</span>
+          <span>Presets</span>
+          <span id="presetsCountBadge" class="badge-count">0</span>
+        </button>
+        <button id="btnFoldersQuick" class="topbar-pill-btn" title="Open Media Folders & Assets">
+          <span>📁</span>
+          <span>Folders</span>
+        </button>
+        <button id="btnRecordVO" class="topbar-pill-btn" title="Record Voiceover, Screen, or Webcam">
+          <span class="rec-dot"></span>
+          <span>Record</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnNewProject" class="icon-btn" title="New Empty Project">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="18" x2="12" y2="12" stroke="currentColor" stroke-width="2"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <button id="btnSaveProject" class="icon-btn" title="Save Project JSON">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="17 21 17 13 7 13 7 21" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="7 3 7 8 15 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <button id="btnLoadProject" class="icon-btn" title="Load Project JSON">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <button id="btnShortcuts" class="icon-btn" title="Keyboard Shortcuts (?)">
+          <svg viewBox="0 0 24 24" width="16" height="16"><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnExport" class="cta-export" title="Export Video (Ctrl+E)">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><polyline points="17 8 12 3 7 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>Export</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN UPPER WORKSPACE -->
+    <div class="workspace-upper" id="workspaceUpper">
+      <!-- LEFT SIDEBAR: RAIL + BROWSER -->
+      <aside class="left-panel" id="leftPanel">
+        <nav class="side-rail" aria-label="Studio tools">
+          <button class="rail-btn active" data-tab="media" title="Media & Folders">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Media</span>
+          </button>
+          <button class="rail-btn" data-tab="presets" title="All Skills & Presets">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>Presets</span>
+          </button>
+          <button class="rail-btn" data-tab="audio" title="Music & SFX">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Audio</span>
+          </button>
+          <button class="rail-btn" data-tab="titles" title="Titles & Lower Thirds">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7V4h16v3M9 20h6M12 4v16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Titles</span>
+          </button>
+          <button class="rail-btn" data-tab="transitions" title="Transitions">
+            <svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="7" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="5" width="7" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 12h4" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Transit</span>
+          </button>
+          <button class="rail-btn" data-tab="effects" title="Filters, LUTs & 3D FX">
+            <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" opacity="0.28"/></svg>
+            <span>Effects</span>
+          </button>
+          <button class="rail-btn" data-tab="elements" title="Stickers & Shapes">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7l3-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>Elements</span>
+          </button>
+          <button class="rail-btn" data-tab="qa" title="Storyboard & QA Tools">
+            <svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>QA</span>
+          </button>
+        </nav>
+
+        <div class="browser-pane" id="browserPane">
+          <!-- Dynamically populated by active rail tab -->
+        </div>
+      </aside>
+
+      <div class="resizer-v" id="resizerLeft" title="Drag to resize panel"></div>
+
+      <!-- CENTER PANEL: LIVE PREVIEW MONITOR -->
+      <main class="preview-panel">
+        <div class="preview-header">
+          <div class="preview-header-left">
+            <span class="panel-label">PROGRAM MONITOR</span>
+            <span id="previewMeta" class="preview-meta">1280×720 · 30 fps</span>
+          </div>
+          <div class="preview-header-right">
+            <button id="btnToggleGrid" class="mini-btn" title="Rule of Thirds Grid">#</button>
+            <button id="btnToggleSafe" class="mini-btn" title="Safe Action/Title Area">⬚</button>
+            <button id="btnSnapshot" class="mini-btn" title="Save Frame Snapshot (PNG)">📷</button>
+            <button id="btnFullscreenPreview" class="mini-btn" title="Fullscreen Preview">⛶</button>
+          </div>
+        </div>
+
+        <div class="preview-stage-wrap" id="previewStageWrap">
+          <div class="preview-stage" id="previewStage">
+            <canvas id="previewCanvas" width="1280" height="720"></canvas>
+            <div id="previewOverlay" class="preview-overlay"></div>
+            <div id="guideGrid" class="guide-grid hidden"></div>
+            <div id="guideSafe" class="guide-safe hidden"></div>
+            <div id="snapGuideV" class="snap-guide-v hidden"></div>
+            <div id="snapGuideH" class="snap-guide-h hidden"></div>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-left">
+            <div class="timecode-display">
+              <span id="tcCurrent" class="tc-current">00:00:00.00</span>
+              <span class="tc-sep">/</span>
+              <span id="tcTotal" class="tc-total">00:00:00.00</span>
+            </div>
+          </div>
+
+          <div class="transport-center">
+            <button id="btnJumpStart" class="t-btn" title="Jump to Start (Home)">⏮</button>
+            <button id="btnStepBack" class="t-btn" title="Previous Frame (←)">◀</button>
+            <button id="btnPlayPause" class="t-btn t-play" title="Play / Pause (Space)">▶</button>
+            <button id="btnStepFwd" class="t-btn" title="Next Frame (→)">▶|</button>
+            <button id="btnJumpEnd" class="t-btn" title="Jump to End (End)">⏭</button>
+          </div>
+
+          <div class="transport-right">
+            <button id="btnLoop" class="mini-btn" title="Toggle Loop Playback">🔁</button>
+            <div class="vol-control" title="Master Volume">
+              <button id="btnMasterMute" class="mini-btn">🔊</button>
+              <input id="masterVolumeSlider" type="range" min="0" max="1" step="0.01" value="0.9" />
+            </div>
+            <div class="meter-wrap" title="Master Audio Level">
+              <div id="meterBarL" class="meter-bar"></div>
+              <div id="meterBarR" class="meter-bar"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <div class="resizer-v" id="resizerRight" title="Drag to resize inspector"></div>
+
+      <!-- RIGHT PANEL: CONTEXT INSPECTOR -->
+      <aside class="inspector-panel" id="inspectorPanel">
+        <!-- Dynamically rendered by inspector.js -->
+      </aside>
+    </div>
+
+    <div class="resizer-h" id="resizerTimeline" title="Drag to resize timeline"></div>
+
+    <!-- BOTTOM PANEL: MULTI-TRACK TIMELINE -->
+    <section class="timeline-panel" id="timelinePanel">
+      <div class="timeline-toolbar">
+        <div class="tl-tools-left">
+          <button id="toolSelect" class="tl-btn active" title="Select Tool (V)">↖ Select</button>
+          <button id="toolRazor" class="tl-btn" title="Razor / Split Tool (C)">✂ Razor</button>
+          <div class="tl-sep"></div>
+          <button id="btnSplit" class="tl-btn" title="Split at Playhead (S / Ctrl+B)">Split</button>
+          <button id="btnDuplicate" class="tl-btn" title="Duplicate Selected (Ctrl+D)">Duplicate</button>
+          <button id="btnDeleteClip" class="tl-btn" title="Delete Clip (Del)">Delete</button>
+          <button id="btnRippleDelete" class="tl-btn" title="Ripple Delete (Shift+Del)">Ripple Del</button>
+          <button id="btnFreezeFrame" class="tl-btn" title="Freeze Current Frame (2.5s Still)">🧊 Freeze</button>
+          <button id="btnCaptions" class="tl-btn" title="Auto-Captions / Live Dictation / SRT">CC Captions</button>
+          <button id="btnAddMarker" class="tl-btn" title="Add Marker (M)">🚩 Marker</button>
+          <div class="tl-sep"></div>
+          <button id="btnAddTrackVideo" class="tl-btn" title="Add Video Track">+ Video</button>
+          <button id="btnAddTrackAudio" class="tl-btn" title="Add Audio Track">+ Audio</button>
+        </div>
+
+        <div class="tl-tools-right">
+          <button id="btnSnapToggle" class="tl-btn active" title="Magnetic Snap Toggle">🧲 Snap</button>
+          <div class="tl-sep"></div>
+          <button id="btnZoomOut" class="mini-btn" title="Zoom Out">−</button>
+          <input id="tlZoomSlider" type="range" min="15" max="240" value="60" title="Timeline Zoom" />
+          <button id="btnZoomIn" class="mini-btn" title="Zoom In">+</button>
+          <button id="btnZoomFit" class="tl-btn" title="Fit Timeline to Screen">Fit</button>
+        </div>
+      </div>
+
+      <div class="timeline-body" id="timelineBody">
+        <div class="track-headers" id="trackHeaders">
+          <div class="ruler-corner">
+            <span>TRACKS</span>
+          </div>
+          <div id="trackHeaderList" class="track-header-list"></div>
+        </div>
+
+        <div class="timeline-scroll" id="timelineScroll">
+          <div class="timeline-canvas-area" id="timelineCanvasArea">
+            <div class="time-ruler" id="timeRuler"></div>
+            <div class="track-lanes" id="trackLanes"></div>
+            <div class="playhead" id="playhead">
+              <div class="playhead-handle"></div>
+              <div class="playhead-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input id="fileUploadInput" type="file" multiple accept="video/*,audio/*,image/*" hidden />
+  <input id="projectFileInput" type="file" accept=".json,application/json" hidden />
+  <input id="skillsFolderInput" type="file" webkitdirectory directory multiple hidden />
+  <input id="skillsJsonInput" type="file" accept=".json,.md,.txt" multiple hidden />
+
+  <!-- MODAL ROOT & TOAST ROOT -->
+  <div id="modalRoot" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
